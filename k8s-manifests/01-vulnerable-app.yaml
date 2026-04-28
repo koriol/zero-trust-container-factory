@@ -1,0 +1,26 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: lab-ns
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: patient-zero
+  namespace: lab-ns
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: vulnerable-app
+  template:
+    metadata:
+      labels:
+        app: vulnerable-app
+    spec:
+      containers:
+      - name: log4j-app
+        # Using an older image known to contain KEV-listed vulnerabilities (Log4j)
+        image: ghcr.io/christophetd/log4shell-vulnerable-app:latest
+        ports:
+        - containerPort: 8080
